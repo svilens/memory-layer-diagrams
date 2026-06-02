@@ -25,7 +25,7 @@ sequenceDiagram
 
     LLM->>DB: [DB] get_recent_observations(observer, observed)
     LLM->>DB: [DB] search_messages(query, session_id)
-    Note over LLM: [LLM DECIDES] what logical implications follow from known facts?\nfinds contradiction → creates "Alice switched from dark to light mode"
+    Note over LLM: [LLM DECIDES] what logical implications follow?\nSubject is always {observed} = "Alice" (passed as param)\nfinds contradiction → creates "Alice switched from dark to light mode"
     LLM->>DB: [DB] create_observations_deductive([new facts])
     LLM->>DB: [DB] delete_observations([outdated contradicted obs])
 
@@ -33,7 +33,7 @@ sequenceDiagram
 
     LLM->>DB: [DB] get_recent_observations(observer, observed)
     LLM->>DB: [DB] search_messages(query, session_id)
-    Note over LLM: [LLM DECIDES] what patterns emerge across many messages?\ncreates "Alice consistently updates her tools after trying new features"
+    Note over LLM: [LLM DECIDES] what patterns emerge?\ncreates "Alice consistently updates her tools after trying new features"
     LLM->>DB: [DB] create_observations_inductive([new patterns])
 
     Note over App,LLM: READ — "my eyes are tired, should I change my display theme?"

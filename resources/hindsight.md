@@ -13,15 +13,15 @@ sequenceDiagram
     Note over App,Reranker: WRITE — "I am now using light mode"
 
     App->>LLM: [LLM CALL] fact extraction from raw text + context
-    Note over LLM: [LLM DECIDES] normalise to atomic facts,\nextrapolate subject from bank context
-    LLM-->>App: ["User prefers light mode"]
-    Note over App,LLM: (skips LLM if retain_extraction_mode="chunks")
+    Note over LLM: [LLM DECIDES] extract atomic facts\nfact_type="assistant" → first-person preserved
+    LLM-->>App: [{what: "I am now using light mode", fact_type: "assistant"}]
+    Note over App,LLM: (skips LLM if retain_extraction_mode="chunks" — raw text stored verbatim)
 
-    App->>Embed: [EMBED] embed("User prefers light mode")
+    App->>Embed: [EMBED] embed("I am now using light mode")
     Embed-->>App: embedding
     App->>PG: [DB] INSERT memory_units (text, embedding, fact_type, event_date=now)
     App->>PG: [DB] kNN search — top-5 in bank, sim ≥ 0.7
-    PG-->>App: m12:"User prefers dark mode" sim=0.84
+    PG-->>App: m12:"I prefer dark mode" sim=0.84
     App->>PG: [DB] INSERT memory_links (m99→m12, SEMANTIC_LINK 0.84)
     Note over App,PG: No conflict check — m12 still alive at full score
 

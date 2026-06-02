@@ -24,7 +24,7 @@ sequenceDiagram
         Agent->>Core: core_memory_append(label="human", content="\nprefers light mode")
         Core-->>Agent: "OK appended"
     else Core block full or fact is episodic
-        Agent->>Archival: archival_memory_insert(content="Alice switched to light mode on 2026-05-26")
+        Agent->>Archival: archival_memory_insert(content="User switched to light mode on 2026-05-26")
         Archival->>Archival: [EMBED+DB] embed + store in vector DB
         Archival-->>Agent: "OK stored"
     end

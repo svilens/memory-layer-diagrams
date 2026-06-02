@@ -14,13 +14,13 @@ sequenceDiagram
     App->>Embed: [EMBED] embed(new message)
     Embed-->>App: query_embedding
     App->>VDB: [DB] search(query_embedding, user_id=alice, top_k=10)
-    VDB-->>App: [m0:"Alice prefers dark mode" 0.91, ...]
+    VDB-->>App: [m0:"Prefers dark mode" 0.91, ...]
 
     App->>LLM: [LLM CALL] fact extract + conflict decision<br/>(new message + 10 retrieved memories)
     Note over LLM: [LLM DECIDES] ADD / UPDATE / DELETE / NONE per fact
-    LLM-->>App: UPDATE id=0 → "Alice prefers light mode"
+    LLM-->>App: UPDATE id=0 → "Prefers light mode"
 
-    App->>Embed: [EMBED] embed("Alice prefers light mode")
+    App->>Embed: [EMBED] embed("Prefers light mode")
     Embed-->>App: new_embedding
     App->>VDB: [DB] overwrite id=0 with new text + embedding
 
@@ -29,5 +29,5 @@ sequenceDiagram
     App->>Embed: [EMBED] embed(query)
     Embed-->>App: query_embedding
     App->>VDB: [DB] search(query_embedding, user_id=alice, top_k=5)
-    VDB-->>App: "Alice prefers light mode" 0.79, ...
+    VDB-->>App: "Prefers light mode" 0.79, ...
 ```

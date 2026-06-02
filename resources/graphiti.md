@@ -9,11 +9,14 @@ sequenceDiagram
     participant GDB as Graph DB (Neo4j)
     participant LLM
 
-    Note over App,LLM: WRITE — "I switched from dark mode to light mode"
+    Note over App,LLM: WRITE — add_episode(source_name="Alice", content="I switched from dark mode to light mode")
 
-    App->>LLM: [LLM CALL] entity extraction
-    Note over LLM: [LLM DECIDES] what entities exist?
-    LLM-->>App: ["Alice", "light mode", "dark mode"]
+    Note over App: Framework creates/reuses EntityNode for source_name="Alice" — no LLM involved
+    App->>GDB: [DB] upsert EntityNode(name="Alice") → uuid=e1
+
+    App->>LLM: [LLM CALL] entity extraction from content only
+    Note over LLM: [LLM DECIDES] what entities exist in "I switched from dark mode to light mode"?
+    LLM-->>App: ["light mode", "dark mode"]
 
     App->>Embed: [EMBED] embed each entity name
     Embed-->>App: entity embeddings
@@ -21,9 +24,9 @@ sequenceDiagram
 
     App->>LLM: [LLM CALL] edge (fact) extraction
     Note over LLM: [LLM DECIDES] what relationships + valid_at?
-    LLM-->>App: Alice PREFERS light mode, valid_at=2026-05-22
+    LLM-->>App: e1/Alice PREFERS light mode, valid_at=2026-05-22
 
-    App->>GDB: [DB] get_between_nodes(Alice, dark_mode) → edge x7 found
+    App->>GDB: [DB] get_between_nodes(e1/Alice, dark_mode) → edge x7 found
     App->>Embed: [EMBED] embed new fact
     Embed-->>App: fact_embedding
     App->>GDB: [DB] hybrid semantic search → candidate contradictions

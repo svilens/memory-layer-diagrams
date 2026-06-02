@@ -8,9 +8,10 @@ sequenceDiagram
     participant MCP as MCP Server
     participant Chroma as ChromaDB
 
-    Note over LLM,Chroma: WRITE — LLM decides to store "I switched from dark mode to light mode"
+    Note over LLM,Chroma: WRITE — LLM decides to store a memory about switching to light mode
+    Note over LLM: [LLM DECIDES] what text to file — stored verbatim as written\ne.g. "I switched from dark mode to light mode" or "User prefers light mode"\nNo extraction prompt — content is whatever the LLM chooses to pass
 
-    LLM->>MCP: tool_check_duplicate(content="switched to light mode", threshold=0.9)
+    LLM->>MCP: tool_check_duplicate(content="I switched from dark mode to light mode", threshold=0.9)
     MCP->>Chroma: [EMBED+DB] cosine search — is this already stored?
     Chroma-->>MCP: no duplicate found
     MCP-->>LLM: {"is_duplicate": false}
