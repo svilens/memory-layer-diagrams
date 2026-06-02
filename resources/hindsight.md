@@ -13,7 +13,7 @@ sequenceDiagram
     Note over App,Reranker: WRITE — "I am now using light mode"
 
     App->>LLM: [LLM CALL] fact extraction from raw text + context
-    Note over LLM: [LLM DECIDES] extract atomic facts\nfact_type="assistant" → first-person preserved
+    Note over LLM: [LLM DECIDES] extract atomic facts<br/>fact_type="assistant" → first-person preserved
     LLM-->>App: [{what: "I am now using light mode", fact_type: "assistant"}]
     Note over App,LLM: (skips LLM if retain_extraction_mode="chunks" — raw text stored verbatim)
 
@@ -43,7 +43,7 @@ sequenceDiagram
     Note over App: RRF fusion (deterministic)
     App->>Reranker: [RERANKER] cross-encoder score each (query, candidate) pair
     Reranker-->>App: re-ordered by joint relevance score
-    Note over App: Both m12 + m99 returned — contradicting facts\nCaller must instruct LLM to prefer the most recent
+    Note over App: Both m12 + m99 returned — contradicting facts<br/>Caller must instruct LLM to prefer the most recent
 
     Note over App,Reranker: READ (temporal) — "what display changes did I make last month?"
 
@@ -57,10 +57,10 @@ sequenceDiagram
     and [DB] graph link expansion
         App->>PG: BFS from seeds via memory_links
     and [DB] temporal window search
-        App->>PG: SELECT WHERE occurred_start >= now-30d AND occurred_end <= now\n+ temporal_proximity score (closer to mid-window = higher score)
+        App->>PG: SELECT WHERE occurred_start >= now-30d AND occurred_end <= now<br/>+ temporal_proximity score (closer to mid-window = higher score)
     end
 
     Note over App: RRF fusion includes temporal lane results
     App->>Reranker: [RERANKER] cross-encoder re-score
-    Reranker-->>App: m99 boosted (event_date=today, in window)\nm12 also in window if stored last month
+    Reranker-->>App: m99 boosted (event_date=today, in window)<br/>m12 also in window if stored last month
 ```

@@ -9,14 +9,14 @@ sequenceDiagram
     participant Chroma as ChromaDB
 
     Note over LLM,Chroma: WRITE — LLM decides to store a memory about switching to light mode
-    Note over LLM: [LLM DECIDES] what text to file — stored verbatim as written\ne.g. "I switched from dark mode to light mode" or "User prefers light mode"\nNo extraction prompt — content is whatever the LLM chooses to pass
+    Note over LLM: [LLM DECIDES] what text to file — stored verbatim as written<br/>e.g. "I switched from dark mode to light mode" or "User prefers light mode"<br/>No extraction prompt — content is whatever the LLM chooses to pass
 
     LLM->>MCP: tool_check_duplicate(content="I switched from dark mode to light mode", threshold=0.9)
     MCP->>Chroma: [EMBED+DB] cosine search — is this already stored?
     Chroma-->>MCP: no duplicate found
     MCP-->>LLM: {"is_duplicate": false}
 
-    Note over LLM: [LLM DECIDES] which wing/room to file under?\ne.g. wing="preferences", room="display"
+    Note over LLM: [LLM DECIDES] which wing/room to file under?<br/>e.g. wing="preferences", room="display"
 
     LLM->>MCP: tool_add_drawer(wing="preferences", room="display", content="...")
     Note over MCP: drawer_id = sha256(wing+room+content)[:24] — deterministic, idempotent
@@ -38,7 +38,7 @@ sequenceDiagram
     end
 
     MCP-->>LLM: results with wing/room metadata
-    Note over LLM: [LLM DECIDES] traverse graph links?\ntool_follow_tunnels(wing, room) for cross-wing associations
+    Note over LLM: [LLM DECIDES] traverse graph links?<br/>tool_follow_tunnels(wing, room) for cross-wing associations
     LLM->>MCP: tool_follow_tunnels(wing="preferences", room="display")
     MCP->>Chroma: [DB] fetch tunnel edges → linked rooms
     MCP-->>LLM: related memories from linked wings/rooms

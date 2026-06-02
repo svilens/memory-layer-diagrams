@@ -17,7 +17,7 @@ sequenceDiagram
 
     alt Surprisal sampling enabled
         LLM->>DB: [DB] fetch recent observations
-        Note over LLM: [LLM DECIDES] score each observation by geometric surprisal\n(how unexpected is this given prior beliefs?)
+        Note over LLM: [LLM DECIDES] score each observation by geometric surprisal<br/>(how unexpected is this given prior beliefs?)
         LLM-->>LLM: high-surprisal obs → exploration_hints for specialists
     end
 
@@ -25,7 +25,7 @@ sequenceDiagram
 
     LLM->>DB: [DB] get_recent_observations(observer, observed)
     LLM->>DB: [DB] search_messages(query, session_id)
-    Note over LLM: [LLM DECIDES] what logical implications follow?\nSubject is always {observed} = "Alice" (passed as param)\nfinds contradiction → creates "Alice switched from dark to light mode"
+    Note over LLM: [LLM DECIDES] what logical implications follow?<br/>Subject is always {observed} = "Alice" (passed as param)<br/>finds contradiction → creates "Alice switched from dark to light mode"
     LLM->>DB: [DB] create_observations_deductive([new facts])
     LLM->>DB: [DB] delete_observations([outdated contradicted obs])
 
@@ -33,7 +33,7 @@ sequenceDiagram
 
     LLM->>DB: [DB] get_recent_observations(observer, observed)
     LLM->>DB: [DB] search_messages(query, session_id)
-    Note over LLM: [LLM DECIDES] what patterns emerge?\ncreates "Alice consistently updates her tools after trying new features"
+    Note over LLM: [LLM DECIDES] what patterns emerge?<br/>creates "Alice consistently updates her tools after trying new features"
     LLM->>DB: [DB] create_observations_inductive([new patterns])
 
     Note over App,LLM: READ — "my eyes are tired, should I change my display theme?"
@@ -42,5 +42,5 @@ sequenceDiagram
     DB-->>App: observations ranked by recency
     App->>DB: [DB] search_messages(query, session_id)
     DB-->>App: relevant conversation turns
-    Note over App: Inject observations + messages into LLM context\nNo vector search — retrieval is recency + keyword
+    Note over App: Inject observations + messages into LLM context<br/>No vector search — retrieval is recency + keyword
 ```
