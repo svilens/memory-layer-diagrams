@@ -2,35 +2,30 @@
 
 **v2.0+ additive architecture:** facts are only ever ADD'd — no UPDATE or DELETE at write time. Contradicting facts coexist in the store. Conflict resolution is delegated to retrieval time: the LLM sees all retrieved facts and the actual query, then reasons about which is current. This is intentional — Mem0's benchmarks show retrieval-time resolution outperforms write-time UPDATE/DELETE on LoCoMo (+20 pts) and LongMemEval (+26 pts).
 
-> The diagram below shows the **v1 retrieve-first pipeline** (ADD/UPDATE/DELETE) for reference. v2.0+ skips the retrieval step on write and always ADDs.
-
 ```mermaid
 sequenceDiagram
     participant App
+    participant LLM as LLM (extraction)
     participant Embed as Embed API
     participant VDB as Vector DB
-    participant LLM
 
-    Note over App,LLM: WRITE (v1) — "I switched from dark mode to light mode"
-    Note over App: v2.0+: skip retrieval, go straight to LLM extraction → ADD only
+    Note over App,VDB: WRITE — "I replaced Python with Rust for my backend services"
 
-    App->>Embed: [EMBED] embed(new message)
-    Embed-->>App: query_embedding
-    App->>VDB: [DB] search(query_embedding, user_id=alice, top_k=10)
-    VDB-->>App: [m0:"Prefers dark mode" 0.91, ...]
+    App->>LLM: [LLM CALL] extract facts from message<br/>(single call — ADD only, no conflict check)
+    Note over LLM: [LLM DECIDES] what facts to extract
+    LLM-->>App: ["User replaced Python with Rust for backend services"]
 
-    App->>LLM: [LLM CALL] fact extract + conflict decision<br/>(new message + 10 retrieved memories)
-    Note over LLM: [LLM DECIDES] ADD / UPDATE / DELETE / NONE per fact
-    LLM-->>App: UPDATE id=0 → "Prefers light mode"
+    Note over App: MD5 hash dedup — skip if exact text already stored
+    App->>Embed: [EMBED] embed extracted fact
+    Embed-->>App: embedding
+    App->>VDB: [DB] INSERT new fact (both facts now coexist)
 
-    App->>Embed: [EMBED] embed("Prefers light mode")
-    Embed-->>App: new_embedding
-    App->>VDB: [DB] overwrite id=0 with new text + embedding
-
-    Note over App,LLM: READ — "what display settings do I have?"
+    Note over App,VDB: READ — "I'm starting a new microservice, any thoughts on the stack?"
 
     App->>Embed: [EMBED] embed(query)
     Embed-->>App: query_embedding
     App->>VDB: [DB] search(query_embedding, user_id=alice, top_k=5)
-    VDB-->>App: "Prefers light mode" 0.79, ...
+    VDB-->>App: "User writes backend in Python" 0.349<br/>"User replaced Python with Rust" 0.324
+
+    Note over App: Both facts returned — older Python fact ranks higher<br/>LLM resolves using actual query context
 ```
